@@ -1,4 +1,11 @@
-import { Component, Input, OnInit, Inject, Optional } from '@angular/core';
+import {
+  Component,
+  Input,
+  OnInit,
+  DoCheck,
+  Inject,
+  Optional,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import {
@@ -21,12 +28,16 @@ interface BookmarkableItem {
   templateUrl: './tarl-bookmark-button.component.html',
   styleUrl: './tarl-bookmark-button.component.scss',
 })
-export class TarlBookmarkButtonComponent implements OnInit {
+export class TarlBookmarkButtonComponent implements OnInit, DoCheck {
   @Input() private hostComponent!: any; // Provided by Primo NDE
 
   bookmarkableItems: BookmarkableItem[] = [];
   displayButton = true;
   private config!: TalisAspireConfig;
+
+  // Tracks the last searchResult we built bookmark URLs for, so we can detect
+  // when Primo swaps in a different record (see ngDoCheck).
+  private lastSearchResult: unknown;
 
   constructor(
     @Optional() @Inject('MODULE_PARAMETERS') private moduleParameters: any,
@@ -45,6 +56,31 @@ export class TarlBookmarkButtonComponent implements OnInit {
     if (!this.displayButton) {
       return;
     }
+
+    // Initial build for the record present when the component is created.
+    this.lastSearchResult = this.hostComponent?.searchResult;
+    this.buildBookmarkableItems();
+  }
+
+  ngDoCheck(): void {
+    // Primo reuses this component instance when the user navigates between
+    // records in full display (e.g. the next/previous record buttons). It does
+    // not re-bind the hostComponent input, so ngOnChanges never fires; instead
+    // it reassigns hostComponent.searchResult to a new record object. Detect
+    // that reference change and rebuild the bookmark URLs for the new record.
+    if (!this.config || !this.displayButton) {
+      return;
+    }
+    const currentSearchResult = this.hostComponent?.searchResult;
+    if (currentSearchResult !== this.lastSearchResult) {
+      this.lastSearchResult = currentSearchResult;
+      this.buildBookmarkableItems();
+    }
+  }
+
+  private buildBookmarkableItems(): void {
+    // Clear any items carried over from the previously displayed record.
+    this.bookmarkableItems = [];
 
     // Get search result from host component
     const item = this.hostComponent?.searchResult;

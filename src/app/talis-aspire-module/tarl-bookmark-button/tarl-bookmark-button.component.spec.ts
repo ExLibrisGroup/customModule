@@ -160,6 +160,53 @@ describe('TarlBookmarkButtonComponent', () => {
     });
   });
 
+  describe('ngDoCheck', () => {
+    it('should rebuild bookmark URL when Primo swaps in a new record', () => {
+      component['hostComponent'] = { searchResult: mockSearchResultWithMMS };
+      component.ngOnInit();
+      expect(component.bookmarkableItems[0].url).toContain('bibid=9912345678901234');
+
+      const nextRecord = {
+        pnx: { display: { mms: ['9998765432101234'] } },
+      };
+      component['hostComponent'].searchResult = nextRecord;
+      component.ngDoCheck();
+
+      expect(component.bookmarkableItems.length).toBe(1);
+      expect(component.bookmarkableItems[0].url).toContain('bibid=9998765432101234');
+      expect(component.bookmarkableItems[0].url).not.toContain('9912345678901234');
+    });
+
+    it('should clear stale items when the new record has no identifiers', () => {
+      component['hostComponent'] = { searchResult: mockSearchResultWithMMS };
+      component.ngOnInit();
+      expect(component.bookmarkableItems.length).toBe(1);
+
+      component['hostComponent'].searchResult = mockSearchResultNoData;
+      component.ngDoCheck();
+
+      expect(component.bookmarkableItems.length).toBe(0);
+    });
+
+    it('should not rebuild when the record has not changed', () => {
+      component['hostComponent'] = { searchResult: mockSearchResultWithMMS };
+      component.ngOnInit();
+      const items = component.bookmarkableItems;
+
+      component.ngDoCheck();
+
+      expect(component.bookmarkableItems).toBe(items);
+    });
+
+    it('should do nothing when config failed to load', () => {
+      component['hostComponent'] = { searchResult: mockSearchResultWithMMS };
+      // ngOnInit not called, so config is undefined
+      component.ngDoCheck();
+
+      expect(component.bookmarkableItems.length).toBe(0);
+    });
+  });
+
   describe('onBookmarkClick', () => {
     it('should be defined and callable', () => {
       // Just verify the method exists
