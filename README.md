@@ -311,28 +311,33 @@ If you want to create your own theme instead of using one of our options follow 
     ``` 
    You will be prompted to answer a number of questions like so:
   ```
-? What HEX color should be used to generate the M3 theme? It will represent your primary color palette. (ex. #ffffff) #1eba18
-? What HEX color should be used represent the secondary color palette? (Leave blank to use generated colors from Material)
-? What HEX color should be used represent the tertiary color palette? (Leave blank to use generated colors from Material)
-? What HEX color should be used represent the neutral color palette? (Leave blank to use generated colors from Material)
-? What is the directory you want to place the generated theme file in? (Enter the relative path such as 'src/app/styles/' or leave blank to generate at your project root) src/app/styles/
-? Do you want to use system-level variables in the theme? System-level variables make dynamic theming easier through CSS custom properties, but increase the bundle size. yes
-? Choose light, dark, or both to generate the corresponding themes light
+What HEX color should be used to generate the M3 theme? It will represent your primary color palette. (ex. #ffffff) #F8A8FF
+✔ What HEX color should be used represent the secondary color palette? (Leave blank to use generated colors from Material) 
+✔ What HEX color should be used represent the tertiary color palette? (Leave blank to use generated colors from Material) 
+✔ What HEX color should be used represent the neutral color palette? (Leave blank to use generated colors from Material) 
+✔ What HEX color should be used represent the neutral variant palette? (Leave blank to use generated colors from Material) 
+✔ What HEX color should be used represent the error palette? (Leave blank to use generated colors from Material) 
+✔ Do you want to generate high contrast value override mixins for your themes?. Providing a high contrast version of your theme when a user specifies helps increase the accesibility of your application. No
+✔ What is the directory you want to place the generated theme file in? (Enter the relative path such as 'src/app/styles/' or leave blank to generate at your project root) src/app/styles/
+✔ Do you want the generated file to be a scss file? This is the recommended way of setting up theming in your application. If not, a CSS file will be generated with all the system variables defined. (Leave blank to generate a scss 
+file) Yes
 
 ```
-- Note that it is imporant to answer yes when asked if you want to use system-level variables.
+- Note that I'm only entering the primary color and not secondary or tertiary. They will be selected automatically based on my primary color.
 
-- Also note that I'm only entering the primary color and not secondary or tertiary. They will be selected automatically based on my primary color.
+Once this script completes successfully you will receive this message: 
 
-Once this script completes successfully you will recieve this message: 
-
-`CREATE src/app/styles/m3-theme.scss (2710 bytes)`
+`CREATE src/app/styles/_theme-colors.scss (2516 bytes)`
 
 To apply the theme go to `_customized-theme.scss` and uncomment the following lines:
 ```
-.custom-nde-theme{
-  @include mat.all-component-colors(m3-theme.$light-theme);
-  @include mat.system-level-colors(m3-theme.$light-theme);
+html{
+    color-scheme: light;
+    @include mat.system-level-colors(m3-theme.$light-theme);
+}
+html.dark-theme{
+    color-scheme: dark;
+    @include mat.system-level-colors(m3-theme.$dark-theme);
 }
 ```
 ---
