@@ -18,11 +18,17 @@ class ProxyTlsAgent extends https.Agent {
   }
 }
 
-export const proxyAgent = new ProxyTlsAgent({
+const httpsProxyAgent = new ProxyTlsAgent({
   keepAlive: true,
   rejectUnauthorized: false,
   secureOptions: crypto.constants.SSL_OP_LEGACY_SERVER_CONNECT,
 });
+
+// Plain-http targets (e.g. http://il-urm08...:1801) must use an http.Agent,
+// otherwise Node rejects the request with ERR_INVALID_PROTOCOL.
+const httpProxyAgent = new http.Agent({ keepAlive: true });
+
+export const proxyAgent = PROXY_TARGET.startsWith('https') ? httpsProxyAgent : httpProxyAgent;
 
 // Added deepMerge utility to retain unspecified fields
 export function deepMerge(target, source) {

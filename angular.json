@@ -86,7 +86,13 @@
 			"port": 4201,
 			"publicHost": "http://localhost:4201",
 			"extraWebpackConfig": "webpack.config.js",
-      "disableHostCheck": true
+      "disableHostCheck": true,
+			"headers": {
+			  "Access-Control-Allow-Origin": "*",
+			  "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS",
+			  "Access-Control-Allow-Headers": "*",
+			  "Access-Control-Allow-Private-Network": "true"
+			}
 		  }
 		},
 		"extract-i18n": {

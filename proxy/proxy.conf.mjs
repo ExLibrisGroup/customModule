@@ -51,7 +51,7 @@ const proxyRules = [
     secure: false,
     changeOrigin: true,
     logLevel: 'debug',
-    selfHandleResponse: true,
+    /*selfHandleResponse: true,
     onProxyRes(proxyRes, req, res) {
       const chunks = [];
       proxyRes.on('data', chunk => chunks.push(chunk));
@@ -62,6 +62,7 @@ const proxyRules = [
         res.end(body);
       });
     }
+    */
   },
   {
     context: [
@@ -121,6 +122,7 @@ const proxyRules = [
         });
       });
     }
+     
   },
   {
     context: ['/primaws/rest/pub/configuration/vid/'],
@@ -129,7 +131,8 @@ const proxyRules = [
     secure: false,
     changeOrigin: true,
     logLevel: 'debug',
-    selfHandleResponse: true,
+    //selfHandleResponse: true,
+    /*
     onProxyRes(proxyRes, req, res) {
       const chunks = [];
       proxyRes.on('data', chunk => chunks.push(chunk));
@@ -144,7 +147,10 @@ const proxyRules = [
           res.end(Buffer.concat(chunks));
         }
       });
+      
     }
+    
+    */
   },
   {
     context: [
